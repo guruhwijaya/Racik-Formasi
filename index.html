@@ -8,26 +8,28 @@ main{max-width:620px;margin:auto;padding:14px}
 h1{color:#ffe600;margin:4px 0}h2{border-bottom:3px solid #1f7a45;margin:26px 0 10px}
 input,select,button{font:inherit;padding:9px;border:1px solid #5566a8;border-radius:4px;background:#17235c;color:#fff;box-sizing:border-box;max-width:100%}
 button{background:#ffe600;color:#0b1440;font-weight:700;border:0;cursor:pointer}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.g>*{width:100%;min-width:0}.g img{height:auto;align-self:start}
 #ss,#out{width:100%;display:block;margin-top:8px}
 li{display:flex;gap:8px;align-items:center;margin:6px 0}li img{width:72px}li span{flex:1}ul{padding:0}
 </style></head><body><main>
 <h1>Racik Formasi eFootball</h1>
-<p>Unggah SS, ketuk tiap kartu, isi datanya. Semua tersimpan di HP ini saja.</p>
-<h2>1. Tambah pemain</h2>
+<p>Unggah SS squad, lalu ketuk Racik formasi.</p>
 <input type="file" id="file" accept="image/*" multiple>
 <div id="tabs"></div>
+<details id="kb"><summary>API key Gemini (cukup sekali)</summary><p><input type="password" id="key" placeholder="API key Gemini" autocomplete="off" style="width:100%"></p><p><small>SS dikirim ke Google; di paket gratis data bisa dipakai Google. Key dari aistudio.google.com.</small></p></details>
+<p><button id="go" style="width:100%">Racik formasi</button></p>
+<p id="am"></p>
+<select id="pick" hidden></select>
+<canvas id="out" width="1080" height="1360" hidden></canvas>
+<p id="note"></p><button id="dl" hidden>Unduh gambar</button>
+<details><summary>Koreksi manual (opsional)</summary>
 <canvas id="ss"></canvas>
 <p id="msg">Pilih sampai 6 SS, lalu ketuk bagian tengah kartu.</p>
 <div class="g"><img id="prev" alt="" width="140"><input id="nm" placeholder="Nama"><input id="ovr" type="number" placeholder="OVR"><select id="pos"></select><input id="alt" placeholder="Posisi lain, mis. AMF,RMF"><select id="st"></select></div>
 <p><button id="add">Simpan pemain</button></p>
 <ul id="list"></ul>
-<h2>2. Pelatih</h2>
 <div class="g"><input id="mg" placeholder="Nama pelatih"><select id="ts"></select><select id="link"><option value="">Tanpa Link-Up</option><option value="dlpa">Diagonal Long Pass A</option></select></div>
-<h2>3. Susun</h2>
-<button id="go">Susun formasi</button> <select id="pick" hidden></select>
-<canvas id="out" width="1080" height="1360" hidden></canvas>
-<p id="note"></p><button id="dl" hidden>Unduh gambar</button>
+</details>
 <p><button id="reset">Hapus semua data</button></p>
 </main><script>
 const $=i=>document.getElementById(i),P='GK,CB,LB,RB,DMF,CMF,AMF,LMF,RMF,LWF,RWF,SS,CF'.split(',');
@@ -41,10 +43,10 @@ const save=()=>{try{localStorage.setItem('racik',JSON.stringify(D))}catch(e){$('
 let img,crop='';const ss=$('ss'),x=ss.getContext('2d');
 let imgs=[];
 function show(i){img=imgs[i];ss.width=img.width;ss.height=img.height;x.drawImage(img,0,0);[...$('tabs').children].forEach((t,j)=>t.style.opacity=i==j?1:.45)}
-$('file').onchange=async e=>{const all=[...e.target.files],fs=all.slice(0,6-imgs.length),first=imgs.length;e.target.value='';
+$('file').onchange=async e=>{if(!fresh)imgs=[];const all=[...e.target.files],fs=all.slice(0,6-imgs.length),first=imgs.length;e.target.value='';
 for(const f of fs){const m=await new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=URL.createObjectURL(f)});if(m&&imgs.length<6)imgs.push(m)}
 $('tabs').textContent='';imgs.forEach((_,i)=>{const t=document.createElement('button');t.textContent='SS '+(i+1);t.style.margin='8px 6px 0 0';t.onclick=()=>show(i);$('tabs').append(t)});
-if(imgs.length>first)show(first);
+if(imgs.length>first){fresh=true;show(first)}
 $('msg').textContent=all.length>fs.length?'Maksimal 6 SS, sisanya tidak dimuat.':`${imgs.length} SS dimuat. Ketuk bagian tengah kartu.`};
 ss.onclick=e=>{if(!img)return;const r=ss.getBoundingClientRect(),k=ss.width/r.width,w=ss.width*181/1920,h=w*120/181,c=document.createElement('canvas');c.width=181;c.height=120;
 c.getContext('2d').drawImage(img,(e.clientX-r.left)*k-w/2,(e.clientY-r.top)*k-h/2,w,h,0,0,181,120);crop=c.toDataURL('image/jpeg',.85);$('prev').src=crop;$('msg').textContent='Kartu terpotong. Isi datanya lalu simpan.'};
@@ -75,9 +77,25 @@ t(`${r.name}  ${D.ts}  ${D.mg}`,540,62,48,'#ffe600');
 for(let i=0;i<11;i++){const[s,X,Y]=r.sl[i],p=r.a[i];g.fillStyle='#000';g.fillRect(X-100,Y+66,200,66);if(p)g.drawImage(await load(p.img),X-100,Y-66,200,132);t(p?p.nm:'Kosong',X,Y+94,30);t(s,X,Y+124,28,'#ffe600')}
 const weak=r.a.filter((p,i)=>p&&p.pos!=r.sl[i][0]&&!p.alt.includes(r.sl[i][0])).map((p,i)=>p.nm);
 $('note').textContent=(D.link?(linked(r.sl,r.a)?'Syarat Link-Up terpenuhi menurut data yang kamu isi. ':'Link-Up belum terpenuhi. '):'')+(weak.length?'Cek posisi di game: '+weak.join(', ')+'.':'')}
-$('go').onclick=()=>{if(D.p.length<11){$('note').textContent=`Butuh minimal 11 pemain, baru ${D.p.length}.`;return}R=Object.keys(F).map(best).sort((a,b)=>b.t-a.t);$('pick').textContent='';R.forEach((r,i)=>$('pick').add(new Option(`${i+1}. ${r.name} (skor ${Math.round(r.t)})`,i)));$('pick').hidden=false;draw(R[0])};
+const arrange=()=>{if(D.p.length<11){$('note').textContent=`Butuh minimal 11 pemain, baru ${D.p.length}.`;return}R=Object.keys(F).map(best).sort((a,b)=>b.t-a.t);$('pick').textContent='';R.forEach((r,i)=>$('pick').add(new Option(`${i+1}. ${r.name} (skor ${Math.round(r.t)})`,i)));$('pick').hidden=false;draw(R[0])};
+let fresh=false;
 $('pick').onchange=e=>draw(R[e.target.value]);
 $('dl').onclick=()=>{const a=document.createElement('a');a.download='formasi.png';a.href=$('out').toDataURL();a.click()};
 let sure=false;$('reset').onclick=e=>{if(!sure){sure=true;e.target.textContent='Ketuk lagi untuk menghapus';return}try{localStorage.removeItem('racik')}catch(_){}location.reload()};
 list();
+try{$('key').value=localStorage.getItem('gkey')||''}catch(e){}
+$('key').onchange=()=>{try{localStorage.setItem('gkey',$('key').value.trim())}catch(e){}};
+const ask=`Screenshot squad eFootball. Baca setiap kartu pemain di lapangan dan daftar pengganti. Abaikan kartu besar detail pemain di sisi kanan dan kartu yang namanya tidak terlihat. Balas JSON: {"style":"","players":[{"name":"","ovr":0,"pos":"","box":[ymin,xmin,ymax,xmax]}]}. box = tepi gambar kartu tanpa label nama, skala 0-1000. pos = salah satu ${P}. style = gaya tim jika tertulis, salah satu Out Wide,Possession Game,Quick Counter,Long Ball Counter,Long Ball,Overload (Menyebar ke Sisi = Out Wide), selain itu kosong. Jangan menebak.`;
+async function read(m){const c=document.createElement('canvas'),k=Math.min(1,1920/m.width);c.width=m.width*k;c.height=m.height*k;c.getContext('2d').drawImage(m,0,0,c.width,c.height);
+const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':$('key').value.trim()},body:JSON.stringify({contents:[{parts:[{inline_data:{mime_type:'image/jpeg',data:c.toDataURL('image/jpeg',.9).split(',')[1]}},{text:ask}]}],generationConfig:{responseMimeType:'application/json'}})});
+const j=await r.json();if(!r.ok)throw Error(j.error?.message||r.status);return JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join(''))}
+function cut(m,[y1,x1,y2,x2]){const c=document.createElement('canvas'),w=(x2-x1)/1000*m.width;c.width=181;c.height=120;c.getContext('2d').drawImage(m,x1/1000*m.width,y1/1000*m.height,w,w*120/181,0,0,181,120);return c.toDataURL('image/jpeg',.85)}
+$('kb').open=!$('key').value;
+$('go').onclick=async()=>{const say=t=>$('am').textContent=t;if(!fresh){if(D.p.length){say('');arrange()}else say('Pilih SS dulu.');return}
+if(!$('key').value.trim()){$('kb').open=true;say('Isi API key dulu (cukup sekali).');return}
+$('go').disabled=true;try{const found=new Map();let style='';
+for(let i=0;i<imgs.length;i++){say(`Membaca SS ${i+1} dari ${imgs.length}...`);const d=await read(imgs[i]);style=style||d.style;
+for(const q of d.players||[]){const id=String(q.name||'').toLowerCase().trim(),ovr=+q.ovr;if(!id||!ovr||q.box?.length!=4)continue;if(found.has(id)&&found.get(id).ovr>=ovr)continue;found.set(id,{img:cut(imgs[i],q.box),nm:q.name,ovr,pos:P.includes(q.pos)?q.pos:'CMF',alt:[],st:S[0]})}}
+if(!found.size)throw Error('tidak ada pemain terbaca');D.p=[...found.values()];if([...$('ts').options].some(o=>o.value==style)){D.ts=$('ts').value=style}save();list();say(`${D.p.length} pemain terbaca. Periksa nama, OVR dan posisi di Koreksi manual.`);fresh=false;$('kb').open=false;arrange()}
+catch(e){say('Gagal: '+e.message)}$('go').disabled=false};
 </script></body></html>
