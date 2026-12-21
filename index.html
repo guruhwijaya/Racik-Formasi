@@ -1,7 +1,14 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g3.cs label{margin-top:8px}
+.lk2{display:flex;gap:8px;align-items:center;color:var(--tx);font-size:15px;margin:12px 0}
+.pr{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
+.pr .pi{flex:1;min-width:0;overflow-wrap:anywhere}
+.pr .pi small{display:block;color:var(--mu);font-weight:500;font-size:13.5px}
+.pr button{width:auto;padding:6px 12px;font-size:15px;margin:0;border-radius:10px}
+summary{cursor:pointer;font-weight:700;margin-top:14px}
+</style></head><body>
 <title>Racik Formasi eFootball 2027</title>
-<meta name="claude:search" content="Aplikasi untuk eFootball 2027: cari pemain dari database 28 ribu nama, unggah screenshot skuad, lalu Claude membaca pemain dan playing style-nya, mencocokkan dengan gaya pelatih, menyusun formasi terbaik, dan menghasilkan gambar susunan pemain yang bisa diunduh. Mirip alat lineup builder atau tactic planner untuk game sepak bola.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Racik formasi eFootball 2027: masukkan pemain, pilih gaya pelatih, susunan dihitung dari rating, posisi, playing style, dan kecakapan pelatih.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700;1,800&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5f7f4;--card:#fff;--tx:#14211a;--mu:#5b6b62;--ac:#1f9d55;--bd:#d9e1db}
@@ -234,35 +241,52 @@ input.in:focus-visible{outline:none;border-color:var(--ac)}
 </style>
 <main>
 <header class="hd"><h1><svg class="mk" viewBox="0 0 48 32" aria-hidden="true"><rect x="1" y="1" width="46" height="30" rx="2"/><path d="M24 1v30M1 11h8v10H1M47 11h-8v10h8"/><circle cx="24" cy="16" r="5"/></svg>Racik formasi eFootball 2027</h1>
-<p class="s">Unggah screenshot skuad. Claude membaca kartu dan memotong fotonya. Lalu susunan dihitung dari rating, posisi, dan playing style. <span class="ver">Versi 14</span></p></header>
+<p class="s">Unggah screenshot skuad. Kartu dibaca di browser (OCR), lalu susunan dihitung dari rating, posisi, playing style, dan kecakapan pelatih. <span class="ver">Versi 16</span></p></header>
 
 <div class="c">
-<h2 class="stp"><span>1</span>Screenshot skuad</h2>
-<label class="up"><input id="f" type="file" accept="image/*" multiple><b>Pilih screenshot skuad</b><small>Layar formasi, daftar pemain, kecakapan pelatih, atau halaman eFootBase. Maksimal 6 gambar</small></label>
+<h2 class="stp"><span>1</span>Skuad</h2>
+<label class="up"><input id="f" type="file" accept="image/*" multiple><b>Pilih screenshot skuad</b><small>Layar formasi, daftar pemain, atau kecakapan pelatih. Maksimal 6 gambar</small></label>
 <div id="th"></div>
 <div id="cnt" style="font-size:13px;color:var(--mu);margin-top:6px">0/6 screenshot</div>
-<button id="rd" class="g" disabled>Baca kartu dari screenshot</button>
+<button id="rd" type="button" disabled>Baca kartu dari screenshot</button>
+<div id="st2" class="stt"></div>
+<details id="man"><summary>Tambah atau koreksi manual</summary>
+<label for="pn">Nama pemain</label>
+<input id="pn" class="in" autocomplete="off" placeholder="Contoh: Pemain A">
+<div class="g3">
+<div><label for="pp">Posisi utama</label><select id="pp"></select></div>
+<div><label for="pq">Posisi lain</label><select id="pq"></select></div>
+<div><label for="pr">Rating</label><input id="pr" class="in" type="number" inputmode="numeric" min="40" max="120" placeholder="85"></div>
+</div>
+<label for="ps1">Playing style</label><select id="ps1"></select>
+<label for="ps2">Playing style kedua (opsional)</label><select id="ps2"></select>
+<label class="lk2"><input id="pl" type="checkbox">Wajib main (kunci di susunan utama)</label>
+<button id="add" type="button">Tambah pemain</button>
+<details><summary>Impor banyak pemain sekaligus</summary>
+<label for="bulk">Satu pemain per baris: nama, posisi, rating, style</label>
+<textarea id="bulk" placeholder="Pemain A, CF/SS, 90, Goal Poacher&#10;Pemain B, CB, 86, Build Up&#10;Pemain C, GK, 84, Defensive Goalkeeper"></textarea>
+<button id="imp" class="g" type="button">Impor daftar</button></details>
+</details>
 <div id="st1" class="stt"></div>
-
-<div id="csinfo" class="stt"></div>
 <div id="rn" class="stt"></div>
-<button id="smp" class="g">Uji dengan skuad contoh</button>
-<button id="clr" class="g">Kosongkan skuad</button>
+<div id="ros"></div>
+<button id="smp" class="g" type="button">Uji dengan skuad contoh</button>
+<button id="clr" class="g" type="button">Kosongkan skuad</button>
 
 <h2 class="stp"><span>2</span>Taktik</h2>
 <label for="co">Gaya pelatih</label>
 <select id="co">
-<option value="">Otomatis (skor kecakapan tertinggi dari screenshot)</option>
+<option value="">Otomatis (cocokkan skuad dan kecakapan pelatih)</option>
 <option>Possession Game</option><option>Quick Counter</option><option>Long Ball Counter</option><option>Out Wide</option><option>Long Ball</option><option>Overload</option>
 </select>
+<details><summary>Kecakapan pelatih (0 sampai 100, isi jika tahu)</summary>
+<div id="csg" class="g3 cs"></div></details>
 <label for="fo">Formasi</label>
 <select id="fo">
 <option value="">Otomatis (hitung semua, tampilkan 3 terbaik)</option>
 <option>4-3-3</option><option>4-2-3-1</option><option>4-4-2</option><option>4-1-2-3</option><option>3-5-2</option><option>5-3-2</option><option>4-2-1-3</option><option>3-4-3</option><option>4-2-2-2</option><option>4-1-3-2</option><option>3-2-3-2</option><option>5-2-1-2</option>
 </select>
 <label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:15px;margin-top:12px"><input id="fl" type="checkbox" checked>Fluid Formation ON (susunan Attack dan Defend)</label>
-<label for="nt">Catatan untuk saran taktik (opsional)</label>
-<textarea id="nt" placeholder="Contoh: saya suka serang lewat sayap"></textarea>
 
 <h2 class="stp"><span>3</span>Racik</h2>
 <button id="go" disabled>Racik formasi</button>
@@ -287,8 +311,7 @@ const clip=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1)+'…':s};
 const POS=['GK','CB','LB','RB','DMF','CMF','AMF','LMF','RMF','LWF','RWF','SS','CF'];
 const STY=['Goal Poacher','Dummy Runner','Fox in the Box','Target Man','Creative Playmaker','Prolific Winger','Roaming Flank','Cross Specialist','Classic No. 10','Hole Player','Box-to-Box','The Destroyer','Orchestrator','Anchor Man','Build Up','Extra Frontman','Offensive Full-back','Full-back Finisher','Defensive Full-back','Offensive Goalkeeper','Defensive Goalkeeper'];
 const COACHES=['Possession Game','Quick Counter','Long Ball Counter','Out Wide','Long Ball','Overload'];
-let files=[],ROSTER=[],CS=null,ALT=[],CUR=0,SAMPLE=null,COACHRANK=[];
-const BM=new Map();
+let files=[],ROSTER=[],CS=null,ALT=[],CUR=0,COACHRANK=[];
 
 // ================= data tabel =================
 // Penalti bermain di slot lain (0 = posisi asli). Heuristik; cek di game.
@@ -393,29 +416,56 @@ function defShape(p,fm){
 }
 const MIDS=['DMF','CMF','AMF','LMF','RMF'];
 function dupPen(idx,T,pool){const c={};let x=0;idx.forEach((j,i)=>{if(!MIDS.includes(T[i][0]))return;const k=styleKeys(pool[j].style)[0];if(!k)return;c[k]=(c[k]||0)+1;if(c[k]>2)x+=4;});return x;}
-function totScore(idx,T,pool,coach){return idx.reduce((a,j,i)=>a+slotScore(pool[j],T[i][0],coach),0)-dupPen(idx,T,pool);}
+// Aturan sinergi antar pemain dan gaya pelatih. Acuan komunitas, bukan angka resmi game; cek di game.
+const G={play:['creative playmaker','orchestrator','classic no 10','hole player'],guard:['anchor man','the destroyer'],run:['dummy runner','prolific winger','roaming flank','goal poacher','fox in the box'],wing:['prolific winger','cross specialist','roaming flank']};
+const ATK=['AMF','SS','LWF','RWF','CF'],WIDE=['LWF','RWF','LMF','RMF'];
+function cnt(ps,grp,slots){return ps.filter(p=>(!slots||slots.includes(p.slot))&&styleKeys(p.style).some(k=>grp.includes(k))).length;}
+function synergy(ps,coach){
+ let b=0;const n=[];const add=(v,t)=>{b+=v;n.push({v,t});};
+ const guard=cnt(ps,G.guard,['DMF','CMF','CB']);
+ const offFB=ps.filter(p=>(p.slot==='LB'||p.slot==='RB')&&/offensive full|full back finisher/.test(normSty(p.style))).length;
+ if(offFB>=2){guard?add(2,'Dua fullback naik ditutup Anchor Man atau The Destroyer'):add(-8,'Dua fullback naik tanpa Anchor Man atau The Destroyer; risiko serangan balik');}
+ else if(ps.filter(p=>ATK.includes(p.slot)).length>=4&&!guard) add(-4,'Banyak penyerang tanpa gelandang penjaga (Anchor Man atau The Destroyer)');
+ const fw=ps.filter(p=>p.slot==='CF'||p.slot==='SS').map(p=>styleKeys(p.style)[0]).filter(Boolean);
+ if(fw.length>=2&&new Set(fw).size<fw.length) add(-5,'Dua penyerang tengah bergaya sama; peran tumpang tindih');
+ if(coach==='Possession Game'||coach==='Overload'){
+  cnt(ps,G.play,[...MIDS,'SS'])>=1?add(5,'Ada pengatur serangan (playmaker) yang cocok untuk '+coach):add(-5,'Tidak ada playmaker; '+coach+' butuh pengatur serangan');
+ }
+ if(coach==='Quick Counter'||coach==='Long Ball Counter'){
+  cnt(ps,G.run,['CF','SS','LWF','RWF'])>=2?add(5,'Penyerang bergerak cepat cocok untuk '+coach):add(-3,'Kurang penyerang yang menyerang ruang untuk '+coach);
+  if(coach==='Long Ball Counter'&&cnt(ps,['target man','dummy runner'],['CF','SS'])>=1) add(3,'Ada target untuk umpan jauh');
+ }
+ if(coach==='Out Wide'){
+  cnt(ps,G.wing,WIDE)+ps.filter(p=>(p.slot==='LB'||p.slot==='RB')&&/offensive full/.test(normSty(p.style))).length>=2?add(5,'Sayap dan fullback naik cocok untuk Out Wide'):add(-5,'Kurang pemain sayap bergaya melebar untuk Out Wide');
+  if(cnt(ps,['target man','fox in the box','goal poacher'],['CF'])>=1) add(3,'Ada penyelesai di kotak penalti untuk umpan silang');
+ }
+ if(coach==='Long Ball'){cnt(ps,['target man'],['CF','SS'])>=1?add(6,'Target Man di depan cocok untuk Long Ball'):add(-3,'Long Ball tanpa Target Man');}
+ return {b,n};
+}
+function mkPs(idx,T,pool){return idx.map((j,i)=>({slot:T[i][0],style:pool[j].style}));}
+function totScore(idx,T,pool,coach){return idx.reduce((a,j,i)=>a+slotScore(pool[j],T[i][0],coach),0)-dupPen(idx,T,pool)+synergy(mkPs(idx,T,pool),coach).b;}
 function refine(idx,T,pool,coach){let best=totScore(idx,T,pool,coach);for(let g=0;g<4;g++){let imp=false;for(let i=0;i<idx.length;i++)for(let b=0;b<pool.length;b++){if(idx.includes(b))continue;const t=idx.slice();t[i]=b;const sc=totScore(t,T,pool,coach);if(sc>best+1e-9){idx=t;best=sc;imp=true;}}if(!imp)break;}return idx;}
 function build(fm,coach,pool){
  const T=FORMS[fm], cost=T.map(s=>pool.map(p=>-slotScore(p,s[0],coach)));
- let as=refine(hungarian(cost),T,pool,coach); let tot=0;
+ const as=refine(hungarian(cost),T,pool,coach); let tot=0;
  const players=as.map((j,i)=>{const p=pool[j];tot+=slotScore(p,T[i][0],coach);
   return {j,slot:T[i][0],x:T[i][1],y:T[i][2],name:p.name,rating:p.rating,style:p.style,pos:p.pos,stats:p.stats||'',crop:p.crop,pen:pen(p,T[i][0])};});
- const used=new Set(as);
- const bench=pool.map((p,j)=>[p,j]).filter(x=>!used.has(x[1])).sort((a,b)=>(b[0].rating||0)-(a[0].rating||0)).slice(0,5).map(x=>x[0].name);
- return {formation:fm,coach,score:Math.round(tot-dupPen(as,T,pool)+((FORM_FIT[coach]||[]).includes(fm)?8:0)),players,defend:{formation:fm,players:players.map(p=>defShape(p,fm))},bench};
+ const used=new Set(as), sy=synergy(players,coach), fit=(FORM_FIT[coach]||[]).includes(fm);
+ const rest=pool.map((p,j)=>[p,j]).filter(x=>!used.has(x[1])).sort((a,b)=>(b[0].rating||0)-(a[0].rating||0));
+ const gk=rest.find(x=>posList(x[0].pos).includes('GK')), bench=[];
+ if(gk)bench.push(gk[0].name);
+ rest.forEach(x=>{if(bench.length<5&&x!==gk)bench.push(x[0].name);});
+ const syn=sy.n.slice();if(fit)syn.push({v:2,t:'Formasi '+fm+' lazim dipakai untuk '+coach});
+ return {formation:fm,coach,score:Math.round(tot-dupPen(as,T,pool)+sy.b+(fit?8:0)),players,syn,defend:{formation:fm,players:players.map(p=>defShape(p,fm))},bench};
 }
 function makeChecks(r){
  const o=[],ps=r.players;
- o.push(ps.filter(p=>p.slot==='GK'&&p.pen<999).length===1?{ok:1,t:'11 pemain berbeda dengan 1 kiper asli'}:{ok:0,t:'Kartu kiper belum terbaca; unggah screenshot yang menampilkan kiper'});
+ o.push(ps.filter(p=>p.slot==='GK'&&p.pen<999).length===1?{ok:1,t:'11 pemain berbeda dengan 1 kiper asli'}:{ok:0,t:'Belum ada kiper asli; tambahkan pemain berposisi GK'});
  const off=ps.filter(p=>p.slot!=='GK'&&p.pen>=8);
  o.push(off.length?{ok:0,t:'Di luar posisi: '+off.map(p=>p.name+' ('+(p.pos||'?')+') di '+p.slot).join('; ')}:{ok:1,t:'Semua pemain di posisi aslinya atau posisi berdekatan'});
- const fb=ps.filter(p=>(p.slot==='LB'||p.slot==='RB')&&/offensive full/.test(normSty(p.style)));
- const guard=ps.some(p=>(p.slot==='DMF'||p.slot==='CB')&&/anchor man|the destroyer/.test(normSty(p.style)));
- if(fb.length>=2) o.push(guard?{ok:1,t:'Dua fullback ofensif ditutup oleh Anchor Man atau Destroyer'}:{ok:0,t:'Dua fullback ofensif tanpa Anchor Man atau The Destroyer; risiko counter'});
- const cfs=ps.filter(p=>p.slot==='CF'), sk=cfs.map(p=>styleKey(p.style)).filter(Boolean);
- if(cfs.length>=2&&new Set(sk).size<sk.length) o.push({ok:0,t:'Dua striker bergaya sama; peran bisa tumpang tindih'});
+ (r.syn||[]).forEach(x=>o.push({ok:x.v>0?1:0,t:x.t}));
  const miss=ps.filter(p=>!p.rating||!p.pos).length;
- if(miss) o.push({ok:0,t:miss+' pemain terpilih datanya belum lengkap (rating atau posisi); unggah screenshot yang lebih jelas'});
+ if(miss) o.push({ok:0,t:miss+' pemain terpilih datanya belum lengkap (rating atau posisi); lengkapi lewat tombol Ubah'});
  if(r.coach&&CS&&CS.scores&&CS.scores[r.coach]!=null){
   const vals=COACHES.map(c=>+CS.scores[c]).filter(isFinite), mx=Math.max(...vals), me=+CS.scores[r.coach];
   if(mx-me>=10) o.push({ok:0,t:'Kecakapan pelatih untuk '+r.coach+' '+me+', tertinggi '+mx+'; pertimbangkan gaya lain'});
@@ -429,97 +479,167 @@ function pickCoach(){
  return '';
 }
 
-// ================= unggah & baca screenshot =================
+// ================= input skuad manual =================
+const sel=(el,list,first)=>{el.textContent='';if(first!=null)el.append(mk('option',{value:'',textContent:first}));list.forEach(x=>el.append(mk('option',{value:x,textContent:x})));};
+sel($('pp'),POS);sel($('pq'),POS,'-');sel($('ps1'),STY,'(tanpa style)');sel($('ps2'),STY,'-');
+const uniq=a=>a.filter((v,i)=>v&&a.indexOf(v)===i);
+function upd(){
+ $('go').disabled=ROSTER.length<11;
+ $('rn').textContent=ROSTER.length?ROSTER.length+' pemain'+(ROSTER.length<11?' (minimal 11 untuk meracik)':''):'Belum ada pemain. Tambahkan pemain atau pakai skuad contoh.';
+}
+function resetForm(){$('pn').value='';$('pr').value='';$('pq').value='';$('ps1').value='';$('ps2').value='';$('pl').checked=false;}
+$('add').onclick=()=>{
+ const name=$('pn').value.trim(),r=parseInt($('pr').value,10);
+ if(!name){st('Isi nama pemain.','st1');return;}
+ if(!(r>=40&&r<=120)){st('Rating harus angka 40 sampai 120.','st1');return;}
+ const o={key:nrm(name).trim(),name,pos:uniq([$('pp').value,$('pq').value]).join('/'),rating:r,style:uniq([$('ps1').value,$('ps2').value]).join(' / '),starter:false,lock:$('pl').checked,manual:true,ocr:false,crop:null};
+ const i=ROSTER.findIndex(x=>x.key===o.key);if(i>=0)ROSTER[i]=o;else ROSTER.push(o);
+ resetForm();renderRoster();save();st((i>=0?'Diperbarui: ':'Ditambah: ')+name,'st1');
+};
+function matchStyle(t){const n=normSty(t);if(!n)return '';const f=STY.find(x=>normSty(x)===n)||STY.find(x=>normSty(x).includes(n)||n.includes(normSty(x)));return f||'';}
+$('imp').onclick=()=>{
+ let ok=0;const bad=[];
+ $('bulk').value.split(/\n/).map(l=>l.trim()).filter(Boolean).forEach((l,ln)=>{
+  const f=l.split(/\s*[,\t|;]\s*/);
+  const name=(f[0]||'').trim(),pl=posList(f[1]),r=parseInt(f[2],10);
+  const sty=uniq(String(f[3]||'').split('/').map(matchStyle)).join(' / ');
+  if(!name||!pl.length||!(r>=40&&r<=120)){bad.push(ln+1);return;}
+  const o={key:nrm(name).trim(),name,pos:uniq(pl).join('/'),rating:r,style:sty,starter:false,lock:false,manual:true,crop:null};
+  const i=ROSTER.findIndex(x=>x.key===o.key);if(i>=0)ROSTER[i]=o;else ROSTER.push(o);ok++;
+ });
+ renderRoster();save();
+ st(ok+' pemain diimpor.'+(bad.length?' Baris dilewati (format salah): '+bad.join(', ')+'.':''),'st1');
+ if(!bad.length)$('bulk').value='';
+};
+function renderRoster(){
+ renderCS();
+ const box=$('ros');box.textContent='';
+ const ord=p=>{const L=posList(p.pos);return L.length?POS.indexOf(L[0]):99;};
+ ROSTER.map((p,i)=>[p,i]).sort((a,b)=>ord(a[0])-ord(b[0])||(b[0].rating||0)-(a[0].rating||0)).forEach(([p,i])=>{
+  const row=mk('div',{className:'pr'});
+  const inf=mk('div',{className:'pi'},mk('b',{textContent:p.name}),mk('small',{textContent:[p.pos||'?',p.rating||'?',p.style||'tanpa style'].join(' · ')+(p.lock?' · wajib main':'')+(p.ocr?' · hasil OCR, cek':'')}));
+  const ed=mk('button',{className:'g',type:'button',textContent:'Ubah'});
+  ed.onclick=()=>{const L=posList(p.pos),S=String(p.style||'').split('/').map(matchStyle);
+   $('pn').value=p.name;$('pp').value=L[0]||'CF';$('pq').value=L[1]||'';$('pr').value=p.rating||'';$('ps1').value=S[0]||'';$('ps2').value=S[1]||'';$('pl').checked=!!p.lock;
+   $('man').open=true;$('pn').scrollIntoView({behavior:'smooth',block:'center'});};
+  const dl=mk('button',{className:'g',type:'button',textContent:'×'});
+  dl.setAttribute('aria-label','Hapus '+p.name);
+  dl.onclick=()=>{ROSTER.splice(i,1);renderRoster();save();};
+  row.append(inf,ed,dl);box.append(row);
+ });
+ upd();
+}
+// ================= baca screenshot (OCR di browser) =================
+const OCR_URL='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+function loadOcr(){return new Promise((ok,no)=>{if(window.Tesseract)return ok();const e=mk('script',{src:OCR_URL});e.onload=ok;e.onerror=()=>no(new Error('Pustaka OCR gagal dimuat. Cek koneksi internet.'));document.head.append(e);});}
 $('f').onchange=e=>{for(const f of e.target.files){if(files.length<6)files.push(f);}e.target.value='';thumbs();};
 function thumbs(){
  const t=$('th');t.textContent='';
- files.forEach((f,i)=>{
-  const d=mk('div',{className:'t'}),im=mk('img',{src:URL.createObjectURL(f)}),b=mk('button',{textContent:'×'});
-  b.onclick=()=>{files.splice(i,1);thumbs();};
-  d.append(im,b);t.append(d);
- });
- $('cnt').textContent=files.length+'/6 screenshot';upd();
+ files.forEach((f,i)=>{const d=mk('div',{className:'t'}),im=mk('img',{src:URL.createObjectURL(f)}),b=mk('button',{textContent:'×',type:'button'});b.onclick=()=>{files.splice(i,1);thumbs();};d.append(im,b);t.append(d);});
+ $('cnt').textContent=files.length+'/6 screenshot';$('rd').disabled=!files.length;
 }
-function upd(){
- $('rd').disabled=!files.length;
- $('go').disabled=ROSTER.length<11;
- $('rn').textContent=ROSTER.length?ROSTER.length+' pemain'+(ROSTER.length<11?' (minimal 11 untuk meracik)':''):'Belum ada pemain. Unggah screenshot lalu klik Baca kartu.';
+async function prep(f){
+ const bm=await createImageBitmap(f),sc=bm.width<1800?1800/bm.width:Math.min(1,2400/bm.width);
+ const cv=mk('canvas'),W=Math.round(bm.width*sc),H=Math.round(bm.height*sc);cv.width=W;cv.height=H;
+ const c=cv.getContext('2d');c.drawImage(bm,0,0,W,H);
+ const im=c.getImageData(0,0,W,H),d=im.data;
+ for(let i=0;i<d.length;i+=4){const g=.3*d[i]+.59*d[i+1]+.11*d[i+2],v=Math.max(0,Math.min(255,(g-40)*1.5));d[i]=d[i+1]=d[i+2]=v;}
+ c.putImageData(im,0,0);return cv;
 }
-async function shrink(f){
- const bm=await createImageBitmap(f);BM.set(f,bm);
- const s=Math.min(1,1600/Math.max(bm.width,bm.height));
- const c=document.createElement('canvas');
- c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);
- const x=c.getContext('2d');x.drawImage(bm,0,0,c.width,c.height);
- x.font='bold '+Math.max(11,Math.round(c.width/70))+'px sans-serif';x.textBaseline='top';
- for(let i=1;i<10;i++){
-  const px=c.width*i/10,py=c.height*i/10,t='0.'+i;
-  x.lineWidth=1;x.strokeStyle='rgba(0,255,255,.45)';x.beginPath();x.moveTo(px,0);x.lineTo(px,c.height);x.moveTo(0,py);x.lineTo(c.width,py);x.stroke();
-  x.lineWidth=3;x.strokeStyle='#000';x.fillStyle='#0ff';
-  for(const [tx,ty] of [[px+2,2],[px+2,c.height-16],[2,py+2],[c.width-30,py+2]]){x.strokeText(t,tx,ty);x.fillText(t,tx,ty);}
+const cbox=w=>{const b=w.bbox;return {x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1,cx:(b.x0+b.x1)/2,cy:(b.y0+b.y1)/2,h:b.y1-b.y0};};
+function toLines(words){
+ const ws=words.map(w=>({t:String(w.text||'').trim(),c:w.confidence,...cbox(w)})).filter(w=>w.t).sort((a,b)=>a.cy-b.cy);
+ const L=[];
+ for(const w of ws){const l=L.find(l=>Math.abs(l.cy-w.cy)<Math.max(l.h,w.h)*.5);if(l){l.w.push(w);l.cy=(l.cy*(l.w.length-1)+w.cy)/l.w.length;l.h=Math.max(l.h,w.h);}else L.push({w:[w],cy:w.cy,h:w.h});}
+ L.forEach(l=>{l.w.sort((a,b)=>a.x0-b.x0);l.text=l.w.map(x=>x.t).join(' ');});
+ return L;
+}
+function findStyles(text){const n=normSty(text);return STY.filter(x=>n.includes(normSty(x)));}
+function findCoach(text){const n=normSty(text);return [...COACHES].sort((a,b)=>b.length-a.length).find(c=>n.includes(normSty(c)))||'';}
+const cleanName=t=>t.replace(/[^A-Za-zÀ-ÿ.'’ -]/g,' ').replace(/\s+/g,' ').trim();
+// words: hasil OCR (text, confidence, bbox). W,H: ukuran gambar yang dibaca.
+function parseOcr(words,W,H){
+ const lines=toLines(words),out={players:[],scores:{},styles:[],skipped:0};
+ const posOf=t=>{const u=t.replace(/[^A-Za-z]/g,'').toUpperCase();return POS.includes(u)?u:'';};
+ const isRt=t=>/^\d{2,3}$/.test(t)&&+t>=40&&+t<=120;
+ const add=(p)=>{p.key=nrm(p.name).trim();if(p.key.length<3)return;const e=out.players.find(x=>x.key===p.key);
+  if(!e)out.players.push(p);else{if(!e.pos&&p.pos)e.pos=p.pos;if(!e.rating&&p.rating)e.rating=p.rating;if(!e.style&&p.style)e.style=p.style;}};
+ const used=new Set();
+ // 1) kecakapan pelatih: baris berisi nama gaya pelatih + angka 0-100
+ for(const l of lines){const c=findCoach(l.text);if(!c)continue;const nums=l.w.map(w=>w.t).filter(t=>/^\d{1,3}$/.test(t)&&+t<=100);if(nums.length){out.scores[c]=+nums[nums.length-1];l.w.forEach(w=>used.add(w));}}
+ // 2) baris daftar pemain: nama + posisi + rating dalam satu baris
+ for(const l of lines){
+  const pw=l.w.find(w=>posOf(w.t)),rw=l.w.find(w=>isRt(w.t)&&w!==pw);
+  if(!pw||!rw||l.w.some(w=>used.has(w)))continue;
+  const nm=cleanName(l.w.filter(w=>w!==pw&&w!==rw&&!findStyles(w.t).length).map(w=>w.t).join(' ').replace(new RegExp(STY.join('|'),'ig'),' '));
+  if(nm.length<3)continue;
+  const st=findStyles(l.text);
+  add({name:nm,pos:posOf(pw.t),rating:+rw.t,style:st.join(' / ')});l.w.forEach(w=>used.add(w));
  }
- return new Promise(r=>c.toBlob(bl=>{bl.dim=[c.width,c.height];r(bl);},'image/jpeg',.82));
-}
-function rosterPrompt(n,dims){
- return `Ini ${n} screenshot layar skuad eFootball (indeks gambar 0 sampai ${n-1}). Untuk setiap kartu pemain yang terbaca jelas, balas HANYA JSON array: [{"img":0,"name":"nama","pos":"posisi","rating":88,"style":"playing style bila terlihat; bila ada dua (Attacking dan Defensive) tulis dipisah /","starter":true,"box":[x1,y1,x2,y2]}]. box = kotak SATU kartu itu sebagai pecahan 0-1 dari lebar/tinggi gambar (x1,y1 = sudut kiri atas; x2,y2 = sudut kanan bawah). Gambar diberi garis kisi tiap 0.1 dengan label di tepinya; pakai kisi itu untuk menaksir. Ukuran gambar: ${dims}, seketat mungkin, sertakan strip nama di bawah kartu bila ada. pos memakai singkatan eFootball (GK, CB, LB, RB, DMF, CMF, AMF, LMF, RMF, LWF, RWF, SS, CF). starter=true bila kartu ada di susunan utama. Jangan mengarang; lewati kartu yang tidak terbaca, tapi JANGAN lewatkan kartu kiper (GK). Jika ada layar yang menampilkan kecakapan pelatih (Possession Game, Quick Counter, Long Ball Counter, Out Wide, Long Ball, Overload), tambahkan satu elemen {"coach":true,"name":"nama pelatih","scores":{"Possession Game":58,"Quick Counter":90}} dengan angka persis seperti terlihat. Jika ada screenshot halaman eFootBase (tabel atribut), isi "stats" dengan 4-6 atribut utama beserta angkanya dan "style" dari halaman itu; entri dari halaman eFootBase boleh tanpa box.`;
-}
-function mergeCard(c,i,imgs,fileOf){
- if(!c||!c.name) return 0;
- if(c.coach){CS={name:String(c.name),scores:c.scores||{}};return 0;}
- const gi=Math.min(imgs.length-1,i+(+c.img||0)),dm=imgs[gi].dim||[1,1];
- let b=Array.isArray(c.box)&&c.box.length===4?c.box.map(Number):null;
- if(b&&Math.max(...b)>1.5) b=[b[0]/dm[0],b[1]/dm[1],b[2]/dm[0],b[3]/dm[1]];
- if(b&&b.every(isFinite)&&b[2]>b[0]&&b[3]>b[1]) b=[b[0],b[1],b[2]-b[0],b[3]-b[1]]; else b=null;
- const bm=BM.get(fileOf[gi]);
- const okc=b&&bm&&b[2]>.03&&b[3]>.03&&b[2]<.5&&b[3]<.5&&b[0]>=0&&b[1]>=0;
- const crop=okc?{bm,b,a:b[2]*b[3]}:null;
- const key=nrm(c.name).trim();
- const sty=/tidak terlihat|tidak terbaca|n\/a|unknown/i.test(String(c.style||''))?'':String(c.style||'');
- const stats=c.stats?(typeof c.stats==='string'?c.stats:JSON.stringify(c.stats)):'';
- const e=ROSTER.find(x=>x.key===key);
- if(!e){ROSTER.push({key,name:String(c.name),pos:String(c.pos||''),rating:+c.rating||0,style:sty,stats,starter:!!c.starter,lock:false,manual:false,crop});return 1;}
- if(!e.edited){if(c.pos)e.pos=String(c.pos);if(+c.rating)e.rating=+c.rating;if(sty)e.style=sty;}
- else if(sty&&!e.style) e.style=sty;
- if(stats&&!e.stats) e.stats=stats;
- if(crop&&(!e.crop||crop.a>e.crop.a)) e.crop=crop;
- e.manual=false;return 0;
-}
-async function getSample(needImg,sid){
- let s=null;try{s=await claude.use('sample');}catch(e){}
- if(!s){st('Fitur Claude tidak tersedia di tampilan ini. Buka halaman lewat claude.ai.',sid);return null;}
- if(needImg){let lim={};try{lim=await s.limits();}catch(e){}
-  if(!lim.images){st('Pengiriman gambar ke Claude tidak tersedia di tampilan ini.',sid);return null;}}
- return s;
+ // 3) layar formasi: token posisi, rating di dekatnya, nama di bawahnya
+ const free=lines.flatMap(l=>l.w).filter(w=>!used.has(w));
+ for(const pw of free.filter(w=>posOf(w.t)&&w.c>=35)){
+  const rt=free.filter(w=>isRt(w.t)&&Math.abs(w.cx-pw.cx)<.11*W&&Math.abs(w.cy-pw.cy)<.06*H).sort((a,b)=>Math.hypot(a.cx-pw.cx,a.cy-pw.cy)-Math.hypot(b.cx-pw.cx,b.cy-pw.cy))[0];
+  const cand=free.filter(w=>/[A-Za-zÀ-ÿ]{2,}/.test(w.t)&&!posOf(w.t)&&w.y0>=pw.y1-4&&w.y0<=pw.y1+.11*H&&w.cx>=pw.x0-.07*W&&w.cx<=pw.x0+.17*W).sort((a,b)=>a.cy-b.cy);
+  const nm=cand.length?cand.filter(w=>Math.abs(w.cy-cand[0].cy)<cand[0].h*.7).sort((a,b)=>a.x0-b.x0):[];
+  const name=cleanName(nm.map(w=>w.t).join(' '));
+  if(!rt||name.length<3){out.skipped++;continue;}
+  add({name,pos:posOf(pw.t),rating:+rt.t,style:''});
+ }
+ out.styles=[...new Set(lines.flatMap(l=>findStyles(l.text)))];
+ return out;
 }
 $('rd').onclick=async()=>{
- const sample=await getSample(true,'st1');if(!sample)return;
- $('rd').disabled=true;
+ $('rd').disabled=true;const S=m=>st(m,'st2');
+ let worker=null;
  try{
-  st('Menyiapkan gambar…','st1');
-  const fileOf=files.slice(),imgs=await Promise.all(fileOf.map(shrink));
-  let n=0;
-  for(let i=0;i<imgs.length;i+=4){
-   const grp=imgs.slice(i,i+4);
-   st('Membaca screenshot '+(i+1)+'-'+(i+grp.length)+' dari '+imgs.length+'…','st1');
-   const r=await sample.json(rosterPrompt(grp.length,grp.map((g,k)=>'gambar '+k+' = '+g.dim[0]+'x'+g.dim[1]+' px').join(', ')),{images:grp,cache:false});
-   for(const c of (Array.isArray(r)?r:(r&&r.cards)||[])) n+=mergeCard(c,i,imgs,fileOf);
+  S('Memuat pustaka OCR…');await loadOcr();
+  worker=await Tesseract.createWorker('eng',1,{logger:m=>{if(m.status==='recognizing text')S(m.workerId?'Membaca gambar… '+Math.round(m.progress*100)+'%':'Membaca gambar…');}});
+  await worker.setParameters({tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'});
+  let n=0,newCoach=false,sty=new Set();
+  for(let i=0;i<files.length;i++){
+   S('Gambar '+(i+1)+' dari '+files.length+': menyiapkan…');
+   const cv=await prep(files[i]);
+   S('Gambar '+(i+1)+' dari '+files.length+': membaca teks…');
+   const {data}=await worker.recognize(cv);
+   const r=parseOcr(data.words||[],cv.width,cv.height);
+   S('Gambar '+(i+1)+' dari '+files.length+': pemeriksaan kedua…');
+   const c2=cv.getContext('2d'),im2=c2.getImageData(0,0,cv.width,cv.height);for(let q=0;q<im2.data.length;q+=4){im2.data[q]=im2.data[q+1]=im2.data[q+2]=255-im2.data[q];}c2.putImageData(im2,0,0);
+   const r2=parseOcr((await worker.recognize(cv)).data.words||[],cv.width,cv.height);
+   for(const p of r2.players){const e=r.players.find(x=>x.key===p.key||(x.rating===p.rating&&x.pos===p.pos&&(x.key.includes(p.key)||p.key.includes(x.key))));
+    if(!e)r.players.push(p);else{if(p.key.length>e.key.length){e.name=p.name;e.key=p.key;}if(!e.style&&p.style)e.style=p.style;}}
+   Object.assign(r.scores,Object.fromEntries(Object.entries(r2.scores).filter(([k])=>r.scores[k]==null)));r2.styles.forEach(x=>{if(!r.styles.includes(x))r.styles.push(x);});
+   for(const p of r.players){
+    const o={key:p.key,name:p.name,pos:p.pos,rating:p.rating,style:p.style,starter:false,lock:false,manual:false,ocr:true,crop:null};
+    const k=ROSTER.findIndex(x=>x.key===o.key);
+    if(k<0){ROSTER.push(o);n++;}else{const e=ROSTER[k];if(!e.manual){if(!e.pos&&o.pos)e.pos=o.pos;if(!e.rating&&o.rating)e.rating=o.rating;if(!e.style&&o.style)e.style=o.style;}}
+   }
+   if(Object.keys(r.scores).length){CS=CS||{name:'',scores:{}};Object.assign(CS.scores,r.scores);newCoach=true;}
+   r.styles.forEach(x=>sty.add(x));
   }
-  ROSTER.sort((a,b)=>(b.starter-a.starter)||((b.rating||0)-(a.rating||0)));
   renderRoster();save();
-  const crops=ROSTER.filter(p=>p.crop).length;
-  st(n+' kartu baru terbaca, '+crops+' dengan foto.'+(ROSTER.some(p=>posList(p.pos).includes('GK'))?'':' Kartu kiper belum terbaca; unggah screenshot yang menampilkan kiper.'),'st1');
- }catch(e){st('Gagal: '+((e&&e.message)||e),'st1');}
- finally{upd();}
+  const need=ROSTER.filter(p=>p.ocr&&(!p.style||!p.pos||!p.rating)).length;
+  S(n+' pemain baru terbaca.'+(newCoach?' Kecakapan pelatih terbaca.':'')+(need?' '+need+' pemain perlu dicek (style kosong atau data kurang); klik Ubah di daftar.':'')+(n===0?' Tidak ada kartu terbaca. Coba screenshot yang lebih jelas atau tambahkan manual.':''));
+ }catch(e){S('Gagal membaca: '+((e&&e.message)||e));}
+ finally{if(worker)try{await worker.terminate();}catch(e){}$('rd').disabled=!files.length;}
 };
-
-// ================= tabel skuad =================
 function save(){try{localStorage.setItem('rf27',JSON.stringify({r:ROSTER.map(({crop,...x})=>x),cs:CS}));}catch(e){}}
 function load(){try{const o=JSON.parse(localStorage.getItem('rf27')||'null');if(o&&Array.isArray(o.r)){ROSTER=o.r.map(x=>({...x,crop:null}));CS=o.cs||null;}}catch(e){}}
 function renderCS(){
- const el=$('csinfo');
- el.textContent=CS&&CS.scores&&Object.keys(CS.scores).length?'Pelatih '+CS.name+': '+Object.entries(CS.scores).map(([k,v])=>k+' '+v).join(', '):'';
+ COACHES.forEach((c,i)=>{const el=$('cs'+i);if(el&&document.activeElement!==el)el.value=CS&&CS.scores&&CS.scores[c]!=null?CS.scores[c]:'';});
 }
-function renderRoster(){renderCS();upd();}
+(function(){
+ const g=$('csg');
+ COACHES.forEach((c,i)=>{
+  const w=mk('div',null,mk('label',{htmlFor:'cs'+i,textContent:c}),mk('input',{id:'cs'+i,className:'in',type:'number',inputMode:'numeric',min:0,max:100,placeholder:'-'}));
+  g.append(w);
+  w.querySelector('input').oninput=e=>{
+   const v=parseFloat(e.target.value);CS=CS||{name:'',scores:{}};CS.scores=CS.scores||{};
+   if(isFinite(v)&&v>=0&&v<=100)CS.scores[c]=v;else delete CS.scores[c];
+   save();
+  };
+ });
+})();
 const SMP=[['Kiper A','GK',84,'Defensive Goalkeeper'],['Bek B','CB',86,'Build Up'],['Bek C','CB',85,'Destroyer'],['Bek D','CB',82,'Build Up'],['Bek E','LB',84,'Offensive Full-back'],['Bek F','RB',83,'Full-back Finisher'],['Gelandang G','DMF',87,'Anchor Man'],['Gelandang H','CMF',88,'Box-to-Box'],['Gelandang I','CMF',86,'Box-to-Box'],['Gelandang J','CMF',85,'Box-to-Box'],['Gelandang K','AMF',89,'Classic No. 10'],['Sayap L','LWF',90,'Prolific Winger'],['Sayap M','RWF',88,'Roaming Flank'],['Depan N','CF',91,'Goal Poacher'],['Depan O','CF',87,'Target Man'],['Depan P','SS',86,'Creative Playmaker']];
 $('smp').onclick=()=>{
  if(ROSTER.length){st('Skuad sudah terisi. Klik Kosongkan skuad dulu untuk memakai skuad contoh.','st1');return;}
@@ -535,6 +655,7 @@ $('go').onclick=async()=>{
  try{
   const pool=ROSTER.filter(p=>p.name&&p.name.trim());
   if(pool.length<11) throw new Error('Skuad kurang dari 11 pemain.');
+  if(!pool.some(p=>posList(p.pos).includes('GK'))) throw new Error('Tambahkan minimal 1 kiper (posisi GK).');
   const fo=$('fo').value;
   const fms=fo?[fo]:Object.keys(FORMS);
   COACHRANK=COACHES.map(c=>{
@@ -548,11 +669,10 @@ $('go').onclick=async()=>{
   ALT=fms.map(f=>build(f,coach,pool)).sort((a,b)=>b.score-a.score).filter(r=>{const k=r.players.map(p=>p.slot+p.name).sort().join('|');if(seenK.has(k))return false;seenK.add(k);return true;}).slice(0,fo?1:3);
   ALT.forEach(r=>{r.checks=makeChecks(r);});
   CUR=0;
-  SAMPLE=null;try{SAMPLE=await claude.use('sample');}catch(e){}
   $('out').style.display='block';
   showAlt(0);
   $('out').scrollIntoView({behavior:'smooth'});
-  st('Selesai. Foto kartu asli dipakai untuk '+ALT[0].players.filter(p=>p.crop).length+' dari 11 pemain.');
+  st('Selesai. Formasi terbaik: '+ALT[0].formation+' dengan gaya '+ALT[0].coach+'.');
  }catch(e){st('Gagal: '+((e&&e.message)||e));}
  finally{upd();}
 };
@@ -561,18 +681,25 @@ function showAlt(i){
  const al=$('alts');al.textContent='';
  if(ALT.length>1) ALT.forEach((r,k)=>{const b=mk('button',{className:'g'+(k===i?' on':''),textContent:(k===0?'Terbaik · ':'')+r.formation+' · skor '+r.score,type:'button'});b.onclick=()=>showAlt(k);al.append(b);});
  render();
- const r=ALT[i];
- if(r.ai===undefined){r.ai=null;fetchAi(r).then(()=>{if(CUR===i)render();});}
 }
-async function fetchAi(r){
- try{
-  if(!SAMPLE) throw 0;
-  const lines=r.players.map(p=>[p.slot,p.name,p.rating,p.style||'-',p.stats||''].join('|')).join('\n');
-  const cs=CS&&CS.scores?' Skor kecakapan pelatih: '+JSON.stringify(CS.scores)+'.':'';
-  const nt=$('nt').value.trim();
-  const o=await SAMPLE.json(`Kamu analis taktik eFootball 2027. Susunan final sudah dihitung dan TIDAK boleh diubah. Formasi ${r.formation}, gaya pelatih ${r.coach||'belum dipilih'}.${cs}\nPemain (slot|nama|rating|style|data):\n${lines}\n${nt?'Catatan pengguna: '+nt+'\n':''}Balas HANYA JSON: {"coach_fit":"1-2 kalimat kenapa susunan ini cocok dengan gaya pelatih","tips":["maks 4 tip main singkat"],"instruksi":[{"k":"Defensive Line","v":"6, alasan singkat"}],"pemain":[{"n":"nama persis","c":"1 kalimat: kekuatan dan risiko pemain ini di slot dan gaya ini"}]}. pemain berisi semua 11 pemain. instruksi maks 6, memakai nama menu Advanced Instructions eFootball (Attacking Style, Build Up, Attacking Area, Positioning, Support Range, Defensive Style, Containment Area, Pressuring, Defensive Line, Compactness) dengan nilai yang masuk akal. Jangan mengarang pemain atau angka. Bahasa Indonesia.`,{cache:false,modelTier:'complex'});
-  r.ai={coach_fit:String(o.coach_fit||''),tips:(Array.isArray(o.tips)?o.tips:[]).slice(0,4).map(String),instr:(Array.isArray(o.instruksi)?o.instruksi:[]).slice(0,6).map(x=>({k:String(x&&x.k||''),v:String(x&&x.v||'')})),notes:new Map((Array.isArray(o.pemain)?o.pemain:[]).map(x=>[nrm(x&&x.n).trim(),String(x&&x.c||'')]))};
- }catch(e){r.ai={coach_fit:'',tips:[],instr:[],notes:new Map(),fail:true};}
+const COACH_DESC={
+ 'Possession Game':'Menguasai bola lewat umpan pendek; butuh pengatur serangan dan bek yang nyaman membangun serangan.',
+ 'Quick Counter':'Serangan balik cepat; butuh penyerang yang menyerang ruang dan gelandang yang merebut bola.',
+ 'Long Ball Counter':'Serangan balik lewat umpan jauh ke penyerang; butuh target di depan dan gelandang penjaga yang kuat.',
+ 'Out Wide':'Serangan lewat sayap dan umpan silang; butuh winger, fullback naik, dan penyelesai di kotak penalti.',
+ 'Long Ball':'Umpan panjang langsung ke depan; butuh target man dan bek yang bisa mengumpan jauh.',
+ 'Overload':'Memenuhi satu sisi lapangan dengan banyak pemain; butuh gelandang aktif dan kreatif.'};
+const COACH_INSTR={
+ 'Possession Game':[['Attacking Style','Possession Game'],['Build Up','Short Pass'],['Support Range','5 sampai 6'],['Defensive Line','6'],['Compactness','6']],
+ 'Quick Counter':[['Attacking Style','Counter Attack'],['Build Up','Long Pass'],['Support Range','4'],['Defensive Line','5'],['Compactness','6']],
+ 'Long Ball Counter':[['Attacking Style','Counter Attack'],['Build Up','Long Pass'],['Support Range','3 sampai 4'],['Defensive Line','4'],['Containment Area','Middle']],
+ 'Out Wide':[['Attacking Style','Possession Game'],['Attacking Area','Wide'],['Build Up','Short Pass'],['Support Range','5'],['Defensive Line','5']],
+ 'Long Ball':[['Attacking Style','Counter Attack'],['Build Up','Long Pass'],['Attacking Area','Center'],['Support Range','3'],['Defensive Line','4']],
+ 'Overload':[['Attacking Style','Possession Game'],['Attacking Area','Wide'],['Support Range','7'],['Defensive Line','6'],['Compactness','7']]};
+function advise(r){
+ const good=(r.syn||[]).filter(x=>x.v>0).map(x=>x.t);
+ const fit=[COACH_DESC[r.coach]||'',good.length?'Cocok karena: '+good.join('; ')+'.':''].filter(Boolean).join(' ');
+ return {coach_fit:fit,instr:(COACH_INSTR[r.coach]||[]).map(x=>({k:x[0],v:x[1]}))};
 }
 function analyze(p,coach){
  const t=[];
@@ -586,13 +713,10 @@ function panelBlocks(ctx,r){
  const W=1100,wr=(t)=>wrap(ctx,t,W),b=[];
  b.push({h:'Cek validitas',lines:r.checks.flatMap(c=>wr((c.ok?'✓ ':'⚠ ')+c.t))});
  if(COACHRANK.length) b.push({h:'Peringkat gaya pelatih',lines:COACHRANK.flatMap((x,i)=>wr((i+1)+'. '+x.c+' · kecakapan '+(x.prof==null?'-':x.prof)+' · '+x.match+'/11 style cocok'+(x.c===r.coach?' (dipakai)':'')))});
- b.push({h:'Analisis pemain',lines:[...r.players].sort((a,b)=>a.y-b.y).flatMap(p=>wr('• '+p.slot+' '+p.name+' ('+(p.rating||'?')+'): '+analyze(p,r.coach)+((r.ai&&r.ai.notes&&r.ai.notes.get(nrm(p.name).trim()))?'. '+r.ai.notes.get(nrm(p.name).trim()):'')))});
- if(r.ai===null) b.push({h:'Saran Claude',lines:['Claude sedang menulis saran…']});
- else if(r.ai&&!r.ai.fail){
-  if(r.ai.coach_fit) b.push({h:'Kenapa cocok',lines:wr(r.ai.coach_fit)});
-  if(r.ai.tips.length) b.push({h:'Tips main',lines:r.ai.tips.flatMap(t=>wr('• '+t))});
-  if(r.ai.instr.length) b.push({h:'Instruksi lanjutan (saran, cek di game)',lines:r.ai.instr.flatMap(x=>wr('• '+x.k+': '+x.v))});
- }
+ b.push({h:'Analisis pemain',lines:[...r.players].sort((a,b)=>a.y-b.y).flatMap(p=>wr('• '+p.slot+' '+p.name+' ('+(p.rating||'?')+'): '+analyze(p,r.coach)))});
+ const ad=advise(r);
+ if(ad.coach_fit) b.push({h:'Kenapa cocok',lines:wr(ad.coach_fit)});
+ if(ad.instr.length) b.push({h:'Instruksi lanjutan (saran awal, cek di game)',lines:ad.instr.flatMap(x=>wr('• '+x.k+': '+x.v))});
  if(ALT.length>1) b.push({h:'Perbandingan formasi',lines:ALT.map(a=>a.formation+' · skor '+a.score)});
  if(r.bench.length) b.push({h:'Cadangan terbaik',lines:wr(r.bench.join(', '))});
  return b;
@@ -655,7 +779,7 @@ function drawBoard(r,def,panel){
  const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#021a47');g.addColorStop(1,'#05337f');
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  ctx.textBaseline='alphabetic';ctx.textAlign='left';
- ctx.fillStyle='#ffe033';ctx.font='bold 28px system-ui,sans-serif';ctx.fillText('RACIKAN CLAUDE • eFOOTBALL 2027',X0,58);
+ ctx.fillStyle='#ffe033';ctx.font='bold 28px system-ui,sans-serif';ctx.fillText('RACIKAN • eFOOTBALL 2027',X0,58);
  if($('fl').checked){ctx.textAlign='right';ctx.fillStyle='#7cc4ff';ctx.fillText('FLUID FORMATION: ON',X0+PW,58);ctx.textAlign='left';}
  ctx.fillStyle='#0f2d16';ctx.fillRect(X0,Y0,PW,PH);
  for(let i=0;i<PH;i+=40){ctx.fillStyle=(i%80)?'rgba(255,255,255,.025)':'rgba(0,0,0,.12)';ctx.fillRect(X0,Y0+i,PW,40);}
@@ -678,16 +802,14 @@ function drawBoard(r,def,panel){
   y+=20;
  }
  ctx.fillStyle='#6f8a7b';ctx.font='20px system-ui,sans-serif';
- ctx.fillText('Dibuat dengan Claude',X0,H-28);
+ ctx.fillText('Racik Formasi eFootball 2027',X0,H-28);
  setupDl(cv,def?'dl2':'dl');
 }
-async function setupDl(cv,idn){
- let dl=null;try{dl=await claude.use('downloads');}catch(e){}
- const b=$(idn);if(!dl){b.style.display='none';return;}
- b.style.display='block';
- b.onclick=()=>cv.toBlob(async bl=>{
-  try{await dl.save({filename:idn==='dl2'?'racikan-efootball-2027-defend.png':'racikan-efootball-2027-attack.png',data:bl});}
-  catch(e){st('Unduhan dibatalkan atau gagal.');}
+function setupDl(cv,idn){
+ const b=$(idn);b.style.display='block';
+ b.onclick=()=>cv.toBlob(bl=>{
+  const a=mk('a',{href:URL.createObjectURL(bl),download:idn==='dl2'?'racikan-efootball-2027-defend.png':'racikan-efootball-2027-attack.png'});
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
  },'image/png');
 }
 load();renderRoster();
