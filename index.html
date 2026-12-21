@@ -15,9 +15,10 @@ li{display:flex;gap:8px;align-items:center;margin:6px 0}li img{width:72px}li spa
 <h1>Racik Formasi eFootball</h1>
 <p>Unggah SS, ketuk tiap kartu, isi datanya. Semua tersimpan di HP ini saja.</p>
 <h2>1. Tambah pemain</h2>
-<input type="file" id="file" accept="image/*">
+<input type="file" id="file" accept="image/*" multiple>
+<div id="tabs"></div>
 <canvas id="ss"></canvas>
-<p id="msg">Pilih SS, lalu ketuk bagian tengah kartu.</p>
+<p id="msg">Pilih sampai 6 SS, lalu ketuk bagian tengah kartu.</p>
 <div class="g"><img id="prev" alt="" width="140"><input id="nm" placeholder="Nama"><input id="ovr" type="number" placeholder="OVR"><select id="pos"></select><input id="alt" placeholder="Posisi lain, mis. AMF,RMF"><select id="st"></select></div>
 <p><button id="add">Simpan pemain</button></p>
 <ul id="list"></ul>
@@ -38,7 +39,13 @@ try{Object.assign(D,JSON.parse(localStorage.getItem('racik')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('racik',JSON.stringify(D))}catch(e){$('msg').textContent='Penyimpanan penuh atau diblokir. Data hilang saat halaman ditutup.'}};
 ['mg','ts','link'].forEach(k=>{$(k).value=D[k];$(k).onchange=()=>{D[k]=$(k).value;save()}});
 let img,crop='';const ss=$('ss'),x=ss.getContext('2d');
-$('file').onchange=e=>{if(!e.target.files[0])return;img=new Image();img.onload=()=>{ss.width=img.width;ss.height=img.height;x.drawImage(img,0,0)};img.src=URL.createObjectURL(e.target.files[0])};
+let imgs=[];
+function show(i){img=imgs[i];ss.width=img.width;ss.height=img.height;x.drawImage(img,0,0);[...$('tabs').children].forEach((t,j)=>t.style.opacity=i==j?1:.45)}
+$('file').onchange=async e=>{const all=[...e.target.files],fs=all.slice(0,6-imgs.length),first=imgs.length;e.target.value='';
+for(const f of fs){const m=await new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=URL.createObjectURL(f)});if(m&&imgs.length<6)imgs.push(m)}
+$('tabs').textContent='';imgs.forEach((_,i)=>{const t=document.createElement('button');t.textContent='SS '+(i+1);t.style.margin='8px 6px 0 0';t.onclick=()=>show(i);$('tabs').append(t)});
+if(imgs.length>first)show(first);
+$('msg').textContent=all.length>fs.length?'Maksimal 6 SS, sisanya tidak dimuat.':`${imgs.length} SS dimuat. Ketuk bagian tengah kartu.`};
 ss.onclick=e=>{if(!img)return;const r=ss.getBoundingClientRect(),k=ss.width/r.width,w=ss.width*181/1920,h=w*120/181,c=document.createElement('canvas');c.width=181;c.height=120;
 c.getContext('2d').drawImage(img,(e.clientX-r.left)*k-w/2,(e.clientY-r.top)*k-h/2,w,h,0,0,181,120);crop=c.toDataURL('image/jpeg',.85);$('prev').src=crop;$('msg').textContent='Kartu terpotong. Isi datanya lalu simpan.'};
 function list(){$('list').textContent='';D.p.forEach((p,i)=>{const l=document.createElement('li'),m=new Image(),s=document.createElement('span'),b=document.createElement('button');m.src=p.img;s.textContent=`${p.nm} ${p.ovr} ${p.pos}, ${p.st}`;b.textContent='Hapus';b.onclick=()=>{D.p.splice(i,1);save();list()};l.append(m,s,b);$('list').append(l)})}
