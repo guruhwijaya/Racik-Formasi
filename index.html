@@ -16,9 +16,12 @@ li{display:flex;gap:8px;align-items:center;margin:6px 0}li img{width:72px}li spa
 <p>Unggah SS squad, lalu ketuk Racik formasi.</p>
 <input type="file" id="file" accept="image/*" multiple>
 <div id="tabs"></div>
+<p><small>Pilih semua SS sekaligus (starting XI dan cadangan).</small></p>
+<p id="ks" role="status"></p>
 <details id="kb"><summary>API key Gemini (cukup sekali)</summary><p><input type="password" id="key" placeholder="API key Gemini" autocomplete="off" style="width:100%"></p><p><small>SS dikirim ke Google; di paket gratis data bisa dipakai Google. Key dari aistudio.google.com.</small></p></details>
 <p><button id="go" style="width:100%">Racik formasi</button></p>
-<p id="am"></p>
+<p id="am" role="status"></p>
+<details id="nk"><summary>Tanpa API key (pakai aplikasi AI gratis)</summary><p>1. Salin perintah. 2. Kirim bersama SS ke Gemini, Claude, atau ChatGPT. 3. Tempel balasannya di sini.</p><button id="cp">Salin perintah</button><p><textarea id="paste" rows="5" style="width:100%;box-sizing:border-box" placeholder="Tempel balasan AI"></textarea></p><button id="use" style="width:100%">Racik dari balasan AI</button></details>
 <select id="pick" hidden></select>
 <canvas id="out" width="1080" height="1360" hidden></canvas>
 <p id="note"></p><button id="dl" hidden>Unduh gambar</button>
@@ -47,7 +50,7 @@ $('file').onchange=async e=>{if(!fresh)imgs=[];const all=[...e.target.files],fs=
 for(const f of fs){const m=await new Promise(r=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=URL.createObjectURL(f)});if(m&&imgs.length<6)imgs.push(m)}
 $('tabs').textContent='';imgs.forEach((_,i)=>{const t=document.createElement('button');t.textContent='SS '+(i+1);t.style.margin='8px 6px 0 0';t.onclick=()=>show(i);$('tabs').append(t)});
 if(imgs.length>first){fresh=true;show(first)}
-$('msg').textContent=all.length>fs.length?'Maksimal 6 SS, sisanya tidak dimuat.':`${imgs.length} SS dimuat. Ketuk bagian tengah kartu.`};
+$('msg').textContent=all.length>fs.length?'Maksimal 6 SS, sisanya tidak dimuat.':`${imgs.length} SS dimuat.`;if($('key').value.trim())$('go').click();else{$('kb').open=$('nk').open=true;say('SS dimuat. Isi API key lalu ketuk Racik formasi, atau pakai cara tanpa key.')}};
 ss.onclick=e=>{if(!img)return;const r=ss.getBoundingClientRect(),k=ss.width/r.width,w=ss.width*181/1920,h=w*120/181,c=document.createElement('canvas');c.width=181;c.height=120;
 c.getContext('2d').drawImage(img,(e.clientX-r.left)*k-w/2,(e.clientY-r.top)*k-h/2,w,h,0,0,181,120);crop=c.toDataURL('image/jpeg',.85);$('prev').src=crop;$('msg').textContent='Kartu terpotong. Isi datanya lalu simpan.'};
 function list(){$('list').textContent='';D.p.forEach((p,i)=>{const l=document.createElement('li'),m=new Image(),s=document.createElement('span'),b=document.createElement('button');m.src=p.img;s.textContent=`${p.nm} ${p.ovr} ${p.pos}, ${p.st}`;b.textContent='Hapus';b.onclick=()=>{D.p.splice(i,1);save();list()};l.append(m,s,b);$('list').append(l)})}
@@ -55,13 +58,18 @@ $('add').onclick=()=>{const nm=$('nm').value.trim(),ovr=+$('ovr').value;if(!crop
 D.p.push({img:crop,nm,ovr,pos:$('pos').value,alt:$('alt').value.toUpperCase().split(/[ ,]+/),st:$('st').value});save();list();crop='';$('prev').removeAttribute('src');$('nm').value=$('ovr').value=$('alt').value='';$('st').value=S[0]};
 // slot: [posisi, x, y]
 const back=[['LB',130,900],['CB',390,980],['CB',690,980],['RB',950,900],['GK',540,1180]];
-const F={'4-4-2':[['CF',390,170],['CF',690,170],['LMF',130,500],['CMF',390,580],['CMF',690,580],['RMF',950,500]],
+const F={'4-2-3-1':[['CF',540,160],['LMF',160,420],['AMF',540,420],['RMF',920,420],['DMF',370,680],['DMF',710,680]],
+'4-2-2-2':[['CF',390,160],['CF',690,160],['AMF',260,430],['AMF',820,430],['DMF',390,680],['DMF',690,680]],
+'4-4-2':[['CF',390,170],['CF',690,170],['LMF',130,500],['CMF',390,580],['CMF',690,580],['RMF',950,500]],
 '4-3-3':[['LWF',150,250],['CF',540,160],['RWF',930,250],['CMF',270,540],['DMF',540,700],['CMF',810,540]],
 '4-1-3-2':[['CF',390,170],['CF',690,170],['LMF',140,460],['AMF',540,460],['RMF',940,460],['DMF',540,700]],
 '4-2-1-3':[['LWF',150,250],['CF',540,160],['RWF',930,250],['AMF',540,440],['DMF',370,680],['CMF',710,680]]};
 const near=['LWF LMF','RWF RMF','CF SS','SS AMF','AMF CMF','CMF DMF'];
 function score(p,s){if(!p)return 0;let f=p.pos==s?1:p.alt.includes(s)?.97:near.some(n=>n.includes(p.pos)&&n.split(' ').includes(s))?.92:.7;if((p.pos=='GK')!=(s=='GK'))f=.1;let v=p.ovr*f;
-if(D.ts=='Out Wide'){if(/[LR](WF|MF)/.test(s)&&/Winger|Cross|Flank/.test(p.st))v+=2;if(s=='CF'&&/Target|Fox/.test(p.st))v+=1.5;if(/^[LR]B$/.test(s)&&p.st=='Attacking Full-back')v+=1}return v}
+if(D.ts=='Out Wide'){if(/[LR](WF|MF)/.test(s)&&/Winger|Cross|Flank/.test(p.st))v+=2;if(s=='CF'&&/Target|Fox/.test(p.st))v+=1.5;if(/^[LR]B$/.test(s)&&p.st=='Attacking Full-back')v+=1}
+if(/Counter/.test(D.ts)){if(s=='CF'&&p.st=='Goal Poacher')v+=1.5;if(s=='DMF'&&/Anchor|Destroyer/.test(p.st))v+=1}
+if(D.ts=='Possession Game'&&/Playmaker|Orchestrator/.test(p.st))v+=1.5;
+if(D.ts=='Overload'&&/Winger|Box-to-Box/.test(p.st))v+=1;return v}
 const linked=(sl,a)=>D.link=='dlpa'&&sl.some((s,i)=>s[0]=='AMF'&&a[i]?.st=='Creative Playmaker')&&sl.some((s,i)=>/^[LR]MF$/.test(s[0])&&a[i]?.st=='Hole Player');
 const total=(sl,a)=>sl.reduce((t,s,i)=>t+score(a[i],s[0]),0)+(linked(sl,a)?8:0);
 function solve(sl,pin){const a=[],used=new Set();for(const[i,p]of pin){a[i]=p;used.add(p)}
@@ -83,21 +91,31 @@ $('pick').onchange=e=>draw(R[e.target.value]);
 $('dl').onclick=()=>{const a=document.createElement('a');a.download='formasi.png';a.href=$('out').toDataURL();a.click()};
 let sure=false;$('reset').onclick=e=>{if(!sure){sure=true;e.target.textContent='Ketuk lagi untuk menghapus';return}try{localStorage.removeItem('racik')}catch(_){}location.reload()};
 list();
+const keep=v=>{try{localStorage.setItem('gkey',v);$('ks').textContent=v?'✓ Key tersimpan di browser ini':''}catch(e){$('ks').textContent='Browser ini tidak bisa menyimpan key.'}};
+const fromLink=()=>{const m=location.hash.match(/^#key=([\w.\-]+)/);if(!m)return;$('key').value=m[1];keep(m[1]);history.replaceState(null,'',location.pathname+location.search);$('kb').open=false};
 try{$('key').value=localStorage.getItem('gkey')||''}catch(e){}
-$('key').onchange=()=>{try{localStorage.setItem('gkey',$('key').value.trim())}catch(e){}};
-const ask=`Screenshot squad eFootball. Baca setiap kartu pemain di lapangan dan daftar pengganti. Abaikan kartu besar detail pemain di sisi kanan dan kartu yang namanya tidak terlihat. Balas JSON: {"style":"","players":[{"name":"","ovr":0,"pos":"","box":[ymin,xmin,ymax,xmax]}]}. box = tepi gambar kartu tanpa label nama, skala 0-1000. pos = salah satu ${P}. style = gaya tim jika tertulis, salah satu Out Wide,Possession Game,Quick Counter,Long Ball Counter,Long Ball,Overload (Menyebar ke Sisi = Out Wide), selain itu kosong. Jangan menebak.`;
+if($('key').value)$('ks').textContent='✓ Key tersimpan di browser ini';
+$('key').oninput=()=>keep($('key').value.trim());
+fromLink();onhashchange=fromLink;
+const ask=`Screenshot squad eFootball. Baca setiap kartu pemain di lapangan dan daftar pengganti. Abaikan hanya kartu besar detail pemain di sisi kanan. Jangan lewatkan pemain: jika nama tidak terbaca, isi name dengan string kosong. ovr wajib dari angka di kartu. alt = posisi lain yang terlihat. st = playing style hanya jika tertulis (bahasa Inggris), jika tidak kosong. Balas JSON: {"style":"","players":[{"name":"","ovr":0,"pos":"","alt":[],"st":"","box":[ymin,xmin,ymax,xmax]}]}. box = tepi gambar kartu tanpa label nama, skala 0-1000. pos = salah satu ${P}. style = gaya tim jika tertulis, salah satu Out Wide,Possession Game,Quick Counter,Long Ball Counter,Long Ball,Overload (Menyebar ke Sisi = Out Wide), selain itu kosong. Jangan menebak.`;
 async function read(m){if(m.d)return m.d;const c=document.createElement('canvas'),k=Math.min(1,1920/m.width);c.width=m.width*k;c.height=m.height*k;c.getContext('2d').drawImage(m,0,0,c.width,c.height);
 const opt={method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':$('key').value.trim()},body:JSON.stringify({contents:[{parts:[{inline_data:{mime_type:'image/jpeg',data:c.toDataURL('image/jpeg',.9).split(',')[1]}},{text:ask}]}],generationConfig:{responseMimeType:'application/json'}})};
 let r,n=0;const M=['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'];
 for(;;){r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${M[n%3]}:generateContent`,opt);if(r.ok||![404,429,500,503].includes(r.status)||++n>=6)break;$('am').textContent=`AI sedang sibuk, mencoba lagi (${n}/5)...`;await new Promise(f=>setTimeout(f,n*2000))}
-const j=await r.json();if(!r.ok)throw Error(j.error?.message||r.status);return m.d=JSON.parse(j.candidates[0].content.parts.map(p=>p.text||'').join(''))}
+const j=await r.json();if(!r.ok)throw Error(j.error?.message||r.status);const t=j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('');if(!t)throw Error('AI tidak memberi jawaban');return m.d=parse(t)}
 function cut(m,[y1,x1,y2,x2]){const c=document.createElement('canvas'),w=(x2-x1)/1000*m.width;c.width=181;c.height=120;c.getContext('2d').drawImage(m,x1/1000*m.width,y1/1000*m.height,w,w*120/181,0,0,181,120);return c.toDataURL('image/jpeg',.85)}
 $('kb').open=!$('key').value;
-$('go').onclick=async()=>{const say=t=>$('am').textContent=t;if(!fresh){if(D.p.length){say('');arrange()}else say('Pilih SS dulu.');return}
-if(!$('key').value.trim()){$('kb').open=true;say('Isi API key dulu (cukup sekali).');return}
+const say=t=>$('am').textContent=t;
+function card(n,o,p){const c=document.createElement('canvas');c.width=181;c.height=120;const g=c.getContext('2d');g.fillStyle='#17235c';g.fillRect(0,0,181,120);g.textAlign='center';g.fillStyle='#ffe600';g.font='700 56px sans-serif';g.fillText(o,90,62);g.fillStyle='#fff';g.font='700 28px sans-serif';g.fillText(p,90,100);return c.toDataURL('image/jpeg',.85)}
+const parse=t=>JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+function collect(found,d,m){for(const q of d.players||[]){const ovr=+q.ovr;if(!ovr)continue;const pos=P.includes(q.pos)?q.pos:'CMF',nm=String(q.name||'').trim()||`${pos} ${ovr}`,id=nm.toLowerCase();if(found.has(id)&&found.get(id).ovr>=ovr)continue;found.set(id,{img:m&&q.box?.length==4?cut(m,q.box):card(nm,ovr,pos),nm,ovr,pos,alt:(Array.isArray(q.alt)?q.alt:[]).filter(v=>P.includes(v)),st:S.includes(q.st)?q.st:S[0]})}}
+function finish(found,style){if(!found.size)throw Error('tidak ada pemain terbaca. Pakai SS layar Rencana Permainan yang jelas');D.p=[...found.values()];if([...$('ts').options].some(o=>o.value==style))D.ts=$('ts').value=style;save();list();fresh=false;say(`${D.p.length} pemain terbaca. Cek nama, OVR, dan posisi di Koreksi manual.`);arrange();if(D.p.length<11)say(`Baru ${D.p.length} pemain terbaca. Tambahkan SS lain lalu pilih semua sekaligus.`)}
+$('go').onclick=async()=>{if($('go').disabled)return;if(!fresh){if(D.p.length){say('');arrange()}else say('Pilih SS dulu.');return}
+if(!$('key').value.trim()){$('kb').open=$('nk').open=true;say('Belum ada API key. Isi key, atau pakai cara tanpa API key di bawah.');return}
 $('go').disabled=true;try{const found=new Map();let style='';
-for(let i=0;i<imgs.length;i++){say(`Membaca SS ${i+1} dari ${imgs.length}...`);const d=await read(imgs[i]);style=style||d.style;
-for(const q of d.players||[]){const id=String(q.name||'').toLowerCase().trim(),ovr=+q.ovr;if(!id||!ovr||q.box?.length!=4)continue;if(found.has(id)&&found.get(id).ovr>=ovr)continue;found.set(id,{img:cut(imgs[i],q.box),nm:q.name,ovr,pos:P.includes(q.pos)?q.pos:'CMF',alt:[],st:S[0]})}}
-if(!found.size)throw Error('tidak ada pemain terbaca');D.p=[...found.values()];if([...$('ts').options].some(o=>o.value==style)){D.ts=$('ts').value=style}save();list();say(`${D.p.length} pemain terbaca. Periksa nama, OVR dan posisi di Koreksi manual.`);fresh=false;$('kb').open=false;arrange()}
-catch(e){say('Gagal: '+e.message)}$('go').disabled=false};
+for(let i=0;i<imgs.length;i++){say(`Membaca SS ${i+1} dari ${imgs.length}...`);const d=await read(imgs[i]);style=style||d.style;collect(found,d,imgs[i])}
+finish(found,style);$('kb').open=false}
+catch(e){$('nk').open=true;say('Gagal: '+(/API key|API_KEY|PERMISSION|leaked/i.test(e.message)?'API key ditolak, buat key baru di aistudio.google.com. ':/quota|429/i.test(e.message)?'Kuota gratis habis, coba lagi nanti. ':/fetch/i.test(e.message)?'Internet bermasalah. ':'')+e.message)}$('go').disabled=false};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(ask);say('Perintah disalin.')}catch(e){$('paste').value=ask;$('paste').select();say('Salin teks di kotak secara manual.')}};
+$('use').onclick=()=>{try{const d=parse($('paste').value),f=new Map();collect(f,d);finish(f,d.style)}catch(e){say('Gagal membaca balasan: '+e.message)}};
 </script></body></html>
